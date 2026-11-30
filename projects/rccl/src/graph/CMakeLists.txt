@@ -1,6 +1,7 @@
 # Graph sources
 set(GRAPH_SOURCES
     ${CMAKE_CURRENT_SOURCE_DIR}/topo.cc
+    ${CMAKE_CURRENT_SOURCE_DIR}/topo_legacy.cc
     ${CMAKE_CURRENT_SOURCE_DIR}/xml.cc
     ${CMAKE_CURRENT_SOURCE_DIR}/search.cc
     ${CMAKE_CURRENT_SOURCE_DIR}/paths.cc

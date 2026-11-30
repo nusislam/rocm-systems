@@ -153,6 +153,8 @@ set(SRC_FILES
   graph/rome_topo_consensus.h
   graph/search.cc
   graph/topo.cc
+  graph/topo_legacy.cc
+  graph/topo_legacy.h
   graph/topo.h
   graph/trees.cc
   graph/tuning.cc

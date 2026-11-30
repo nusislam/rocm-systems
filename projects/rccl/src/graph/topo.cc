@@ -10,6 +10,7 @@
 #include "graph.h"
 #include "topo.h"
 #include "discovery/topo_discovery.h"
+#include "topo_legacy.h"
 #include <cstring>
 #include "comm.h"
 #include "nccl.h"
@@ -1327,8 +1328,17 @@ NCCL_PARAM(TopoDumpFileRank, "TOPO_DUMP_FILE_RANK", 0);
 
 static std::mutex netMutex;
 
+// RCCL_TOPO_DISCOVERY_MODULE_ENABLE=1 selects the discovery module; any other value selects the develop path.
+static bool ncclTopoDiscoveryModuleEnabled() {
+  const char* enable = ncclGetEnv("RCCL_TOPO_DISCOVERY_MODULE_ENABLE");
+  return enable && strcmp(enable, "1") == 0;
+}
+
 ncclResult_t ncclTopoGetNetPropertiesSnapshot(struct ncclComm* comm, bool requireCommInitialized,
                                               struct ncclTopoNetPropertiesSnapshot** snapshots, int* nSnapshots) {
+  // The develop path holds its own net lock, so the snapshot must take that lock too.
+  if (!ncclTopoDiscoveryModuleEnabled())
+    return ncclLegacyTopo::ncclTopoGetNetPropertiesSnapshot(comm, requireCommInitialized, snapshots, nSnapshots);
   ncclResult_t ret = ncclSuccess;
   int count = 0;
 
@@ -1398,7 +1408,9 @@ static ncclResult_t ncclTopoBootstrapXmlAllGather(void* ctx, void* buf, size_t p
                                      perRankSize);
 }
 
-ncclResult_t ncclTopoGetSystem(struct ncclComm* comm, struct ncclTopoSystem** system, const char* dumpXmlFile) {
+// Builds the topology through the discovery module (discovery/).
+static ncclResult_t ncclTopoGetSystemDiscoveryModule(struct ncclComm* comm, struct ncclTopoSystem** system,
+                                                     const char* dumpXmlFile) {
   ncclResult_t ret = ncclSuccess;
   struct ncclXml* xml = NULL;
   int* localRanks = NULL;
@@ -1518,6 +1530,16 @@ exit:
   return ret;
 fail:
   goto exit;
+}
+
+// Selects the topology path: RCCL_TOPO_DISCOVERY_MODULE_ENABLE=1 uses the discovery module, any other value keeps the
+// develop path (ncclLegacyTopo, topo_legacy.cc).
+ncclResult_t ncclTopoGetSystem(struct ncclComm* comm, struct ncclTopoSystem** system, const char* dumpXmlFile) {
+  if (ncclTopoDiscoveryModuleEnabled()) {
+    INFO(NCCL_ENV, "RCCL_TOPO_DISCOVERY_MODULE_ENABLE set by environment to 1, using the topology discovery module");
+    return ncclTopoGetSystemDiscoveryModule(comm, system, dumpXmlFile);
+  }
+  return ncclLegacyTopo::ncclTopoGetSystem(comm, system, dumpXmlFile);
 }
 
 ncclResult_t ncclTopoGetLocal(struct ncclTopoSystem* system, int type, int index, int resultType,
