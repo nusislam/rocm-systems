@@ -153,6 +153,7 @@ set(SRC_FILES
   graph/rome_topo_consensus.h
   graph/search.cc
   graph/topo.cc
+  graph/topo_develop.inc
   graph/topo_legacy.cc
   graph/topo_legacy.h
   graph/topo.h
@@ -160,6 +161,7 @@ set(SRC_FILES
   graph/tuning.cc
   graph/xml.cc
   graph/xml.h
+  graph/xml_develop.inc
   genk_runtime.cc
   group.cc
   include/BfdBacktrace.hpp

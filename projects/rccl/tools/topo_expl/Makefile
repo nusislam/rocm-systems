@@ -112,6 +112,7 @@ TOPO_EXPL_FILES = src/$(EXE).cpp src/topo_expl_api.cpp src/model.cpp src/topo_ex
 # enqueue.cc keeps that function live. The definition is in
 # rccl_arch_thresholds.cc; without it the gfx90a topo_expl link fails.
 RCCL_FILES = hipify_rccl/graph/topo.cc \
+			hipify_rccl/graph/topo_legacy.cc \
 			hipify_rccl/graph/rings.cc \
 			hipify_rccl/graph/paths.cc \
 			hipify_rccl/graph/trees.cc \
